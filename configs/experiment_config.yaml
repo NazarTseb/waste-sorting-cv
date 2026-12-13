@@ -1,0 +1,101 @@
+# Конфігурація експериментального дослідження та симуляції робота-сортувальника
+seed: 42
+
+dataset:
+  hf_repo_id: "keremberke/garbage-object-detection"
+  classes:
+    - biodegradable
+    - cardboard
+    - glass
+    - metal
+    - paper
+    - plastic
+  img_size: 416
+  # Перевірка на витік даних (pHash / MD5 дублікати між train/val/test)
+  deduplicate_splits: true
+
+training:
+  epochs: 15
+  batch_size: 32
+  batch_size_rtdetr: 16
+  imgsz: 416
+  optimizer: "AdamW"
+  lr0: 0.001
+  lrf: 0.05
+  weight_decay: 0.0005
+  patience: 5
+  workers: 4
+  models:
+    baseline: "yolov8n.pt"
+    improved: "yolov8s.pt"
+    transformer: "rtdetr-l.pt"
+
+evaluation:
+  conf_threshold: 0.25
+  iou_threshold: 0.50
+  benchmark_warmup: 10
+  benchmark_samples: 100
+
+stress_tests:
+  max_eval_images: 400
+  brightness_factors: [0.45, 0.70, 1.00, 1.45]
+  glare_intensities: [0.0, 0.45]
+  motion_blur_kernels: [0, 7, 15, 25]
+  gaussian_noise_sigmas: [0, 15, 30]
+  occlusion_fractions: [0.0, 0.20, 0.40]
+
+tracker:
+  iou_weight: 0.55
+  dist_weight: 0.45
+  max_cost: 0.75
+  max_lost_frames: 6
+  temporal_window: 7
+  temporal_decay: 0.85
+  reject_conf_threshold: 0.45
+  actuation_delay_sec: 0.045
+
+conveyor_sim:
+  frame_width: 1280
+  frame_height: 720
+  mm_per_pixel: 0.80
+  belt_y_min: 180
+  belt_y_max: 540
+  pick_zone_x: [780, 930]
+  fps: 30
+  scenarios:
+    S1_Nominal:
+      belt_speed_mps: 0.25
+      spawn_interval_sec: 1.4
+      brightness_factor: 1.0
+      glare_intensity: 0.0
+      motion_blur_k: 3
+      noise_sigma: 0.0
+      overlap_prob: 0.05
+      duration_sec: 15
+    S2_HighSpeed:
+      belt_speed_mps: 0.55
+      spawn_interval_sec: 0.9
+      brightness_factor: 1.0
+      glare_intensity: 0.0
+      motion_blur_k: 13
+      noise_sigma: 4.0
+      overlap_prob: 0.10
+      duration_sec: 15
+    S3_HarshLighting:
+      belt_speed_mps: 0.30
+      spawn_interval_sec: 1.3
+      brightness_factor: 0.50
+      glare_intensity: 0.45
+      motion_blur_k: 5
+      noise_sigma: 12.0
+      overlap_prob: 0.10
+      duration_sec: 15
+    S4_DenseOverlap:
+      belt_speed_mps: 0.30
+      spawn_interval_sec: 0.65
+      brightness_factor: 0.95
+      glare_intensity: 0.10
+      motion_blur_k: 5
+      noise_sigma: 5.0
+      overlap_prob: 0.45
+      duration_sec: 15

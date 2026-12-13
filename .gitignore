@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/
+runs_coursework/
+*.pt
+*.zip
+results/videos/*.mp4
+.DS_Store
+Thumbs.db
